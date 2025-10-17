@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+
+ 
+
+<html lang="vi">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Game Đánh Nhau Mobile</title>
+
+    <style>
+
+        * {
+
+            margin: 0;
+
+            padding: 0;
+
+            box-sizing: border-box;
+
+            -webkit-tap-highlight-color: transparent;
+
+            user-select: none;
+
+        }
+
+ 
+
+```
+
+    body {
+
+        width: 100vw;
+
+        height: 100vh;
+
+        background: linear-gradient(180deg, #4c1d95, #1e3a8a, #312e81);
+
+        font-family: Arial, sans-serif;
+
+        overflow: hidden;
+
+        touch-action: none;
+
+    }
+
+ 
+
+    .container {
+
+        width: 100%;
+
+        height: 100%;
+
+        display: flex;
+
+        flex-direction: column;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        padding: 15px;
+
+    }
+
+ 
+
+    .header {
+
+        width: 100%;
+
+        max-width: 500px;
+
+    }
+
+ 
+
+    h1 {
+
+        text-align: center;
+
+        color: #fbbf24;
+
+        font-size: 28px;
+
+        margin-bottom: 5px;
+
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+
+    }
+
+ 
+
+    .copyright {
+
+        text-align: center;
+
+        color: #d1d5db;
+
+        font-size: 11px;
+
+        margin-bottom: 15px;
+
+    }
+
+ 
+
+    .hp-container {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        gap: 15px;
+
+        margin-bottom: 15px;
+
+    }
+
+ 
+
+    .hp-bar-wrapper {
+
+        flex: 1;
+
+    }
+
+ 
+
+    .hp-label {
+
+        color: white;
+
+        font-size: 13px;
+
+        font-weight: bold;
+
+        margin-bottom: 5px;
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 5px;
+
+    }
+
+ 
+
+    .hp-bar {
+
+        width: 100%;
+
+        height: 25px;
+
+        background: #374151;
+
+        border-radius: 12px;
+
+        border: 2px solid #4b5563;
+
+        overflow: hidden;
+
+        position: relative;
+
+    }
+
+ 
+
+    .hp-fill {
+
+        height: 100%;
+
+        transition: width 0.3s;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        font-size: 11px;
+
+        font-weight: bold;
+
+        color: white;
+
+    }
+
+ 
+
+    .hp-fill.p1 {
+
+        background: linear-gradient(90deg, #ef4444, #dc2626);
+
+    }
+
+ 
+
+    .hp-fill.p2 {
+
+        background: linear-gradient(90deg, #3b82f6, #2563eb);
+
+    }
+
+ 
+
+    .arena {
+
+        position: relative;
+
+        width: 100%;
+
+        max-width: 500px;
+
+        height: 250px;
+
+        background: linear-gradient(180deg, #78350f, #451a03);
+
+        border-radius: 12px;
+
+        border: 4px solid #92400e;
+
+        overflow: hidden;
+
+    }
+
+ 
+
+    .ground {
+
+        position: absolute;
+
+        bottom: 0;
+
+        width: 100%;
+
+        height: 40px;
+
+        background: linear-gradient(0deg, #92400e, transparent);
+
+    }
+
+ 
+
+    .player {
+
+        position: absolute;
+
+        font-size: 50px;
+
+        transition: all 0.2s;
+
+    }
+
+ 
+
+    .player.attacking {
+
+        animation: pulse 0.2s;
+
+    }
+
+ 
+
+    .player.hit {
+
+        animation: shake 0.2s;
+
+    }
+
+ 
+
+    .player.blocking::before {
+
+        content: '🛡️';
+
+        position: absolute;
+
+        font-size: 30px;
+
+        top: -10px;
+
+        left: -10px;
+
+    }
+
+ 
+
+    .hit-effect {
+
+        position: absolute;
+
+        font-size: 40px;
+
+        top: -30px;
+
+        left: 50%;
+
+        transform: translateX(-50%);
+
+        animation: hitAnim 0.3s;
+
+    }
+
+ 
+
+    @keyframes pulse {
+
+        0%, 100% { transform: scale(1); }
+
+        50% { transform: scale(1.2); }
+
+    }
+
+ 
+
+    @keyframes shake {
+
+        0%, 100% { transform: translateX(0); }
+
+        25% { transform: translateX(-10px); }
+
+        75% { transform: translateX(10px); }
+
+    }
+
+ 
+
+    @keyframes hitAnim {
+
+        0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        100% { opacity: 0; transform: translateX(-50%) translateY(-30px); }
+
+    }
+
+ 
+
+    .game-over {
+
+        position: absolute;
+
+        inset: 0;
+
+        background: rgba(0,0,0,0.85);
+
+        display: flex;
+
+        flex-direction: column;
+
+        align-items: center;
+
+        justify-content: center;
+
+        z-index: 10;
+
+    }
+
+ 
+
+    .game-over.hidden {
+
+        display: none;
+
+    }
+
+ 
+
+    .winner-text {
+
+        font-size: 36px;
+
+        font-weight: bold;
+
+        color: #fbbf24;
+
+        margin-bottom: 15px;
+
+        animation: bounce 1s infinite;
+
+    }
+
+ 
+
+    @keyframes bounce {
+
+        0%, 100% { transform: translateY(0); }
+
+        50% { transform: translateY(-20px); }
+
+    }
+
+ 
+
+    .controls {
+
+        width: 100%;
+
+        max-width: 500px;
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 15px;
+
+        padding-bottom: 10px;
+
+    }
+
+ 
+
+    .control-panel {
+
+        background: rgba(127, 29, 29, 0.5);
+
+        border-radius: 12px;
+
+        padding: 12px;
+
+        border: 2px solid #991b1b;
+
+    }
+
+ 
+
+    .control-panel.p2 {
+
+        background: rgba(30, 58, 138, 0.5);
+
+        border-color: #1e40af;
+
+    }
+
+ 
+
+    .control-title {
+
+        color: white;
+
+        font-size: 13px;
+
+        font-weight: bold;
+
+        text-align: center;
+
+        margin-bottom: 8px;
+
+    }
+
+ 
+
+    .button-row {
+
+        display: flex;
+
+        gap: 8px;
+
+    }
+
+ 
+
+    .btn {
+
+        flex: 1;
+
+        padding: 18px 10px;
+
+        font-size: 20px;
+
+        font-weight: bold;
+
+        border: none;
+
+        border-radius: 10px;
+
+        cursor: pointer;
+
+        color: white;
+
+        transition: all 0.1s;
+
+    }
+
+ 
+
+    .btn:active {
+
+        transform: scale(0.95);
+
+    }
+
+ 
+
+    .btn-move {
+
+        background: #dc2626;
+
+    }
+
+ 
+
+    .btn-move:active {
+
+        background: #b91c1c;
+
+    }
+
+ 
+
+    .btn-move.p2 {
+
+        background: #2563eb;
+
+    }
+
+ 
+
+    .btn-move.p2:active {
+
+        background: #1d4ed8;
+
+    }
+
+ 
+
+    .btn-attack {
+
+        background: #eab308;
+
+    }
+
+ 
+
+    .btn-attack:active {
+
+        background: #ca8a04;
+
+    }
+
+ 
+
+    .btn-block {
+
+        background: #4b5563;
+
+    }
+
+ 
+
+    .btn-block:active {
+
+        background: #374151;
+
+    }
+
+ 
+
+    .btn-reset {
+
+        background: #16a34a;
+
+        padding: 15px;
+
+        font-size: 16px;
+
+        width: 100%;
+
+        margin-top: 10px;
+
+    }
+
+ 
+
+    .btn-reset:active {
+
+        background: #15803d;
+
+    }
+
+</style>
+
+```
+
+ 
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+
+            <h1>⚔️ STREET FIGHTER ⚔️</h1>
+
+            <div class="copyright">© Hồ Quốc Minh 2025</div>
+
+ 
+
+```
+
+        <div class="hp-container">
+
+            <div class="hp-bar-wrapper">
+
+                <div class="hp-label">❤️ P1: <span id="p1-hp-text">100</span></div>
+
+                <div class="hp-bar">
+
+                    <div class="hp-fill p1" id="p1-hp" style="width: 100%">100%</div>
+
+                </div>
+
+            </div>
+
+            
+
+            <div class="hp-bar-wrapper">
+
+                <div class="hp-label" style="justify-content: flex-end;">
+
+                    <span id="p2-hp-text">100</span> :P2 💙
+
+                </div>
+
+                <div class="hp-bar">
+
+                    <div class="hp-fill p2" id="p2-hp" style="width: 100%">100%</div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+ 
+
+    <div class="arena">
+
+        <div class="ground"></div>
+
+        <div class="player" id="player1" style="left: 50px; top: 120px;">🥷</div>
+
+        <div class="player" id="player2" style="left: 300px; top: 120px; transform: scaleX(-1);">🧙‍♂️</div>
+
+        
+
+        <div class="game-over hidden" id="game-over">
+
+            <div class="winner-text" id="winner-text"></div>
+
+            <div style="font-size: 50px;">🏆</div>
+
+        </div>
+
+    </div>
+
+ 
+
+    <div class="controls">
+
+        <div class="control-panel">
+
+            <div class="control-title">PLAYER 1</div>
+
+            <div class="button-row">
+
+                <button class="btn btn-move" id="p1-left">←</button>
+
+                <button class="btn btn-move" id="p1-right">→</button>
+
+                <button class="btn btn-attack" id="p1-attack">⚔️</button>
+
+                <button class="btn btn-block" id="p1-block">🛡️</button>
+
+            </div>
+
+        </div>
+
+ 
+
+        <div class="control-panel p2">
+
+            <div class="control-title">PLAYER 2</div>
+
+            <div class="button-row">
+
+                <button class="btn btn-move p2" id="p2-left">←</button>
+
+                <button class="btn btn-move p2" id="p2-right">→</button>
+
+                <button class="btn btn-attack" id="p2-attack">⚔️</button>
+
+                <button class="btn btn-block" id="p2-block">🛡️</button>
+
+            </div>
+
+        </div>
+
+ 
+
+        <button class="btn btn-reset" id="reset">🔄 CHƠI LẠI</button>
+
+    </div>
+
+</div>
+
+ 
+
+<script>
+
+    let gameState = {
+
+        p1: { hp: 100, x: 50, attacking: false, blocking: false },
+
+        p2: { hp: 100, x: 300, attacking: false, blocking: false },
+
+        gameOver: false
+
+    };
+
+ 
+
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+ 
+
+    function playHitSound() {
+
+        const oscillator = audioContext.createOscillator();
+
+        const gainNode = audioContext.createGain();
+
+        
+
+        oscillator.connect(gainNode);
+
+        gainNode.connect(audioContext.destination);
+
+        
+
+        oscillator.frequency.setValueAtTime(150, audioContext.currentTime);
+
+        oscillator.frequency.exponentialRampToValueAtTime(50, audioContext.currentTime + 0.1);
+
+        
+
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+
+        
+
+        oscillator.start(audioContext.currentTime);
+
+        oscillator.stop(audioContext.currentTime + 0.1);
+
+    }
+
+ 
+
+    function playBlockSound() {
+
+        const oscillator = audioContext.createOscillator();
+
+        const gainNode = audioContext.createGain();
+
+        
+
+        oscillator.connect(gainNode);
+
+        gainNode.connect(audioContext.destination);
+
+        
+
+        oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+
+        gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+
+        
+
+        oscillator.start(audioContext.currentTime);
+
+        oscillator.stop(audioContext.currentTime + 0.05);
+
+    }
+
+ 
+
+    function updateHP(player, hp) {
+
+        const hpBar = document.getElementById(`${player}-hp`);
+
+        const hpText = document.getElementById(`${player}-hp-text`);
+
+        
+
+        hpBar.style.width = hp + '%';
+
+        hpBar.textContent = hp > 20 ? hp + '%' : '';
+
+        hpText.textContent = hp;
+
+    }
+
+ 
+
+    function movePlayer(player, direction) {
+
+        if (gameState.gameOver) return;
+
+        
+
+        const step = 40;
+
+        const minX = 10;
+
+        const maxX = 430;
+
+        
+
+        if (direction === 'left') {
+
+            gameState[player].x = Math.max(minX, gameState[player].x - step);
+
+        } else {
+
+            gameState[player].x = Math.min(maxX, gameState[player].x + step);
+
+        }
+
+        
+
+        const playerEl = document.getElementById('player' + (player === 'p1' ? '1' : '2'));
+
+        playerEl.style.left = gameState[player].x + 'px';
+
+    }
+
+ 
+
+    function attack(attacker, defender) {
+
+        if (gameState.gameOver || gameState[attacker].attacking) return;
+
+        
+
+        gameState[attacker].attacking = true;
+
+        const attackerEl = document.getElementById('player' + (attacker === 'p1' ? '1' : '2'));
+
+        attackerEl.classList.add('attacking');
+
+        
+
+        setTimeout(() => {
+
+            const distance = Math.abs(gameState.p1.x - gameState.p2.x);
+
+            
+
+            if (distance < 120) {
+
+                if (gameState[defender].blocking) {
+
+                    playBlockSound();
+
+                } else {
+
+                    const damage = Math.floor(Math.random() * 10) + 10;
+
+                    gameState[defender].hp = Math.max(0, gameState[defender].hp - damage);
+
+                    updateHP(defender, gameState[defender].hp);
+
+                    
+
+                    const defenderEl = document.getElementById('player' + (defender === 'p1' ? '1' : '2'));
+
+                    defenderEl.classList.add('hit');
+
+                    
+
+                    const hitEffect = document.createElement('div');
+
+                    hitEffect.className = 'hit-effect';
+
+                    hitEffect.textContent = '💥';
+
+                    defenderEl.appendChild(hitEffect);
+
+                    
+
+                    playHitSound();
+
+                    
+
+                    setTimeout(() => {
+
+                        defenderEl.classList.remove('hit');
+
+                        hitEffect.remove();
+
+                    }, 300);
+
+                    
+
+                    if (gameState[defender].hp === 0) {
+
+                        endGame(attacker);
+
+                    }
+
+                }
+
+            }
+
+            
+
+            gameState[attacker].attacking = false;
+
+            attackerEl.classList.remove('attacking');
+
+        }, 200);
+
+    }
+
+ 
+
+    function setBlock(player, blocking) {
+
+        if (gameState.gameOver) return;
+
+        
+
+        gameState[player].blocking = blocking;
+
+        const playerEl = document.getElementById('player' + (player === 'p1' ? '1' : '2'));
+
+        
+
+        if (blocking) {
+
+            playerEl.classList.add('blocking');
+
+        } else {
+
+            playerEl.classList.remove('blocking');
+
+        }
+
+    }
+
+ 
+
+    function endGame(winner) {
+
+        gameState.gameOver = true;
+
+        const gameOverEl = document.getElementById('game-over');
+
+        const winnerText = document.getElementById('winner-text');
+
+        
+
+        winnerText.textContent = (winner === 'p1' ? 'PLAYER 1' : 'PLAYER 2') + ' THẮNG!';
+
+        gameOverEl.classList.remove('hidden');
+
+    }
+
+ 
+
+    function resetGame() {
+
+        gameState = {
+
+            p1: { hp: 100, x: 50, attacking: false, blocking: false },
+
+            p2: { hp: 100, x: 300, attacking: false, blocking: false },
+
+            gameOver: false
+
+        };
+
+        
+
+        updateHP('p1', 100);
+
+        updateHP('p2', 100);
+
+        
+
+        const p1El = document.getElementById('player1');
+
+        const p2El = document.getElementById('player2');
+
+        p1El.style.left = '50px';
+
+        p2El.style.left = '300px';
+
+        p1El.classList.remove('blocking', 'attacking', 'hit');
+
+        p2El.classList.remove('blocking', 'attacking', 'hit');
+
+        
+
+        document.getElementById('game-over').classList.add('hidden');
+
+    }
+
+ 
+
+    // Event Listeners
+
+    document.getElementById('p1-left').addEventListener('touchstart', (e) => {
+
+        e.preventDefault();
+
+        movePlayer('p1', 'left');
+
+    });
+
+ 
+
+    document.getElementById('p1-right').addEventListener('touchstart', (e) => {
+
+        e.preventDefault();
+
+        movePlayer('p1', 'right');
+
+    });
+
+ 
+
+    document.getElementById('p1-attack').addEventListener('touchstart', (e) => {
+
+        e.preventDefault();
+
+        attack('p1', 'p2');
+
+    });
+
+ 
+
+    document.getElementById('p1-block').addEventListener('touchstart', (e) => {
+
+        e.preventDefault();
+
+        setBlock('p1', true);
+
+    });
+
+ 
+
+    document.getElementById('p1-block').addEventListener('touchend', (e) => {
+
+        e.preventDefault();
+
+        setBlock('p1', false);
+
+    });
+
+ 
+
+    document.getElementById('p2-left').addEventListener('touchstart', (e) => {
+
+        e.preventDefault();
+
+        movePlayer('p2', 'left');
+
+    });
+
+ 
+
+    document.getElementById('p2-right').addEventListener('touchstart', (e) => {
+
+        e.preventDefault();
+
+        movePlayer('p2', 'right');
+
+    });
+
+ 
+
+    document.getElementById('p2-attack').addEventListener('touchstart', (e) => {
+
+        e.preventDefault();
+
+        attack('p2', 'p1');
+
+    });
+
+ 
+
+    document.getElementById('p2-block').addEventListener('touchstart', (e) => {
+
+        e.preventDefault();
+
+        setBlock('p2', true);
+
+    });
+
+ 
+
+    document.getElementById('p2-block').addEventListener('touchend', (e) => {
+
+        e.preventDefault();
+
+        setBlock('p2', false);
+
+    });
+
+ 
+
+    document.getElementById('reset').addEventListener('click', resetGame);
+
+ 
+
+    // Mouse support for desktop testing
+
+    ['p1-left', 'p1-right', 'p1-attack', 'p2-left', 'p2-right', 'p2-attack'].forEach(id => {
+
+        document.getElementById(id).addEventListener('click', (e) => {
+
+            e.target.dispatchEvent(new Event('touchstart'));
+
+        });
+
+    });
+
+ 
+
+    ['p1-block', 'p2-block'].forEach(id => {
+
+        const btn = document.getElementById(id);
+
+        btn.addEventListener('mousedown', () => btn.dispatchEvent(new Event('touchstart')));
+
+        btn.addEventListener('mouseup', () => btn.dispatchEvent(new Event('touchend')));
+
+    });
+
+</script>
+
+```
+
+</body>
+</html>
